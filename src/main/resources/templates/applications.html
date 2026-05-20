@@ -1,0 +1,178 @@
+
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8" />
+    <title>My Applications</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}" />
+</head>
+<body>
+<div class="container page-grid">
+    <header>
+        <div>
+            <h1>My Applications</h1>
+            <p class="section-description">Review the jobs you applied to and monitor the latest status updates.</p>
+        </div>
+        <nav>
+            <a th:href="@{/dashboard}">Dashboard</a>
+            <a th:href="@{/profile}">Profile</a>
+            <a th:href="@{/logout}">Logout</a>
+        </nav>
+    </header>
+
+    <section>
+        <div th:if="${applications.isEmpty()}" style="color: var(--muted);">You have not applied for any jobs yet.</div>
+        <div class="applications-grid" th:each="app : ${applications}">
+            <article class="application-card">
+                <h3 th:text="${app.job.title}"></h3>
+                <p><strong>Employer:</strong> <span th:text="${app.job.employer.fullName}"></span></p>
+                <p><strong>Status:</strong> <span class="status-pill" th:classappend="${app.status.toLowerCase()}" th:text="${app.status}"></span></p>
+                <p><strong>Applied On:</strong> <span th:text="${app.appliedAt}"></span></p>
+                <div class="card-actions">
+                    <a th:href="@{'/job/' + ${app.job.id}}">View Job</a>
+                </div>
+            </article>
+        </div>
+    </section>
+</div>
+
+<!-- Chatbot -->
+<div id="chatbot-container">
+    <div id="chatbot-toggle">💬</div>
+    <div id="chatbot-window" style="display: none;">
+        <div id="chatbot-messages">
+            <div class="message bot">Hello! I'm your friendly Job Portal Assistant 🤖. Here you can see your applications. Ask me about statuses or next steps! 😊</div>
+            <div class="message bot tip">Tip: You can type your questions or click the 🎤 microphone to speak!</div>
+        </div>
+        <div id="chatbot-input-area">
+            <input type="text" id="chatbot-input" placeholder="Type your message..." />
+            <button id="chatbot-text" title="Text mode">📝</button>
+            <button id="chatbot-voice">🎤</button>
+            <button id="chatbot-send">Send</button>
+        </div>
+    </div>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const toggle = document.getElementById('chatbot-toggle');
+    const chatbotWindow = document.getElementById('chatbot-window');
+    const input = document.getElementById('chatbot-input');
+    const textBtn = document.getElementById('chatbot-text');
+    const send = document.getElementById('chatbot-send');
+    const voice = document.getElementById('chatbot-voice');
+    const messages = document.getElementById('chatbot-messages');
+
+    let recognition;
+
+    toggle.addEventListener('click', function() {
+        chatbotWindow.style.display = chatbotWindow.style.display === 'none' ? 'flex' : 'none';
+    });
+
+    send.addEventListener('click', function() {
+        const userMessage = input.value.trim();
+        if (userMessage) {
+            addMessage('user', userMessage);
+            input.value = '';
+            respondToUser(userMessage);
+        }
+    });
+
+    input.addEventListener('keypress', function(e) {
+        if (e.key === 'Enter') {
+            send.click();
+        }
+    });
+
+    textBtn.addEventListener('click', function() {
+        input.focus();
+    });
+
+    voice.addEventListener('click', function() {
+        if (!('webkitSpeechRecognition' in window) && !('SpeechRecognition' in window)) {
+            addMessage('bot', 'Voice input is not supported in this browser. Please use Chrome or Edge for voice features! 😔');
+            return;
+        }
+        if (!recognition) {
+            recognition = new (window.SpeechRecognition || window.webkitSpeechRecognition)();
+            recognition.lang = 'en-US';
+            recognition.interimResults = false;
+            recognition.maxAlternatives = 1;
+
+            recognition.onresult = function(event) {
+                const transcript = event.results[0][0].transcript;
+                input.value = transcript;
+                send.click();
+            };
+
+            recognition.onerror = function(event) {
+                console.error('Speech recognition error:', event.error);
+                addMessage('bot', 'Sorry, I couldn\'t hear you. Please check microphone permissions and try again! 😕');
+            };
+
+            recognition.onstart = function() {
+                addMessage('bot', 'Listening... 🎤');
+            };
+
+            recognition.onend = function() {
+                // Remove listening message if still there
+                const lastMsg = messages.lastElementChild;
+                if (lastMsg && lastMsg.textContent === 'Listening... 🎤') {
+                    messages.removeChild(lastMsg);
+                }
+            };
+        }
+
+        try {
+            recognition.start();
+        } catch (e) {
+            addMessage('bot', 'Voice recognition failed. Please try again! 😞');
+        }
+    });
+
+    function addMessage(sender, text) {
+        const msgDiv = document.createElement('div');
+        msgDiv.className = 'message ' + sender;
+        msgDiv.textContent = text;
+        messages.appendChild(msgDiv);
+        messages.scrollTop = messages.scrollHeight;
+    }
+
+    function respondToUser(message) {
+        let response = '';
+        const lowerMsg = message.toLowerCase();
+        if (lowerMsg.includes('status') || lowerMsg.includes('application') || lowerMsg.includes('check')) {
+            response = 'Your application statuses are shown here. If pending, wait for employer response. If accepted, you might hear back soon! 📅';
+        } else if (lowerMsg.includes('help') || lowerMsg.includes('how')) {
+            response = 'This page shows all your job applications. Click "View Job" to see details. Keep checking back! 👀';
+        } else if (lowerMsg.includes('thank') || lowerMsg.includes('thanks')) {
+            response = 'You\'re welcome! Good luck with your applications! 🍀';
+        } else if (lowerMsg.includes('hi') || lowerMsg.includes('hello')) {
+            response = 'Hi there! How can I help you today? 🤗';
+        } else {
+            response = 'I heard you: "' + message + '". I\'m here to help with your applications. Ask about statuses or jobs! 🤔';
+        }
+        setTimeout(() => {
+            addMessage('bot', response);
+            speakResponse(response);
+        }, 500);
+    }
+
+    function speakResponse(text) {
+        if ('speechSynthesis' in window) {
+            try {
+                const utterance = new SpeechSynthesisUtterance(text.replace(/[^\w\s]/g, '')); // Remove emojis for speech
+                utterance.lang = 'en-US';
+                utterance.rate = 1;
+                utterance.pitch = 1;
+                window.speechSynthesis.speak(utterance);
+            } catch (e) {
+                console.error('Speech synthesis error:', e);
+            }
+        }
+    }
+});
+</script>
+
+</body>
+</html>

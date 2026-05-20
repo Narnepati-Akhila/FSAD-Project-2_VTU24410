@@ -1,0 +1,45 @@
+
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8" />
+    <title>Applicants</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}" />
+</head>
+<body>
+<div class="container page-grid">
+    <header>
+        <div>
+            <h1 th:text="${job.title}"></h1>
+            <p class="section-description">Review and update the application status of your candidates.</p>
+        </div>
+        <nav>
+            <a th:href="@{/dashboard}">Dashboard</a>
+            <a th:href="@{/logout}">Logout</a>
+        </nav>
+    </header>
+
+    <section>
+        <div class="section-title">
+            <h2>Applicants</h2>
+        </div>
+        <div th:if="${applications.isEmpty()}" style="color: var(--muted);">No applications yet.</div>
+        <div class="applications-grid" th:each="app : ${applications}">
+            <article class="application-card">
+                <h3 th:text="${app.applicant.fullName}"></h3>
+                <p><strong>Email:</strong> <span th:text="${app.applicant.email}"></span></p>
+                <p><strong>Status:</strong> <span class="status-pill" th:classappend="${app.status.toLowerCase()}" th:text="${app.status}"></span></p>
+                <form method="post" th:action="@{'/employer/application/' + ${app.id} + '/status'}" class="form-row">
+                    <select name="status">
+                        <option value="Applied" th:selected="${app.status == 'Applied'}">Applied</option>
+                        <option value="Shortlisted" th:selected="${app.status == 'Shortlisted'}">Shortlisted</option>
+                        <option value="Rejected" th:selected="${app.status == 'Rejected'}">Rejected</option>
+                    </select>
+                    <button type="submit">Update</button>
+                </form>
+            </article>
+        </div>
+    </section>
+</div>
+</body>
+</html>

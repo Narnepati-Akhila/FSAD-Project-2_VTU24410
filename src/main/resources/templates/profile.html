@@ -1,0 +1,45 @@
+
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8" />
+    <title>Profile - Job Portal</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}" />
+</head>
+<body>
+<div class="container page-grid">
+    <header>
+        <div>
+            <h1>Profile</h1>
+            <p class="section-description">Keep your personal information up to date to improve your matching experience.</p>
+        </div>
+        <nav>
+            <a th:href="@{/dashboard}">Dashboard</a>
+            <a th:href="@{/logout}">Logout</a>
+        </nav>
+    </header>
+
+    <section class="form-card">
+        <form method="post" th:action="@{/profile}" enctype="multipart/form-data" class="auth-grid">
+            <div class="form-row">
+                <label for="fullName">Full Name</label>
+                <input id="fullName" type="text" name="fullName" th:value="${user.fullName}" required />
+            </div>
+            <div class="form-row">
+                <label for="location">Location</label>
+                <input id="location" type="text" name="location" th:value="${user.location}" />
+            </div>
+            <div class="form-row" style="grid-column: 1 / -1;">
+                <label for="resume">Resume</label>
+                <input id="resume" type="file" name="resume" />
+            </div>
+            <div style="grid-column: 1 / -1;">
+                <button type="submit">Save Profile</button>
+            </div>
+        </form>
+        <div th:if="${success}" class="success" th:text="${success}"></div>
+        <div th:if="${error}" class="error" th:text="${error}"></div>
+    </section>
+</div>
+</body>
+</html>

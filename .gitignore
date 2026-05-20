@@ -1,0 +1,41 @@
+# Compiled class file
+*.class
+
+# Log files
+*.log
+
+# Package Files #
+*.jar
+*.war
+*.nar
+*.ear
+*.zip
+*.tar.gz
+*.rar
+
+# maven database db files
+*.db
+
+# Virtual directories
+target/
+.mvn/wrapper/maven-wrapper.jar
+
+# Eclipse metadata
+.metadata
+.classpath
+.project
+.settings/
+.factorypath
+
+# IntelliJ IDEA metadata
+.idea/
+*.iws
+*.iml
+*.ipr
+out/
+
+# VS Code metadata
+.vscode/
+
+# Project specific uploads folder
+uploads/

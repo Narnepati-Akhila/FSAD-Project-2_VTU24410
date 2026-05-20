@@ -1,0 +1,268 @@
+
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8" />
+    <title>Student Dashboard</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}" />
+    <!-- Leaflet Map CSS for Innovation Module -->
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+</head>
+<body>
+<div class="container page-grid">
+    <header>
+        <div>
+            <h1>Student Dashboard</h1>
+            <p class="section-description">Track opportunities, applications, and find new roles faster.</p>
+        </div>
+        <nav>
+            <a th:href="@{/}">Browse Jobs</a>
+            <a th:href="@{/applications}">My Applications</a>
+            <a th:href="@{/profile}">Profile</a>
+            <a th:href="@{/logout}">Logout</a>
+        </nav>
+    </header>
+
+    <section class="summary-grid">
+        <article class="summary-card">
+            <h3 th:text="${jobs.size()}">0</h3>
+            <small>Active roles available</small>
+        </article>
+        <article class="summary-card">
+            <h3 th:text="${applications.size()}">0</h3>
+            <small>Applications submitted</small>
+        </article>
+    </section>
+
+    <section>
+        <div class="section-title">
+            <h2>Available Jobs & Locations <span style="font-size: 0.5em; background: #e0f7fa; color: #006064; padding: 2px 6px; border-radius: 4px; vertical-align: middle;">New Innovation Module</span></h2>
+        </div>
+        
+        <!-- Map Container -->
+        <div id="jobs-map" style="height: 300px; width: 100%; margin-bottom: 20px; border-radius: 8px; z-index: 1;"></div>
+        
+        <div class="jobs-grid">
+            <article class="job-card" th:each="job : ${jobs}">
+                <h3 th:text="${job.title}"></h3>
+                <p class="card-description" th:text="${job.description}"></p>
+                <p><strong>Location:</strong> <span th:text="${job.location}"></span></p>
+                <p><strong>Employer:</strong> <span th:text="${job.employer.fullName}"></span></p>
+                <div class="card-actions">
+                    <form th:action="@{'/jobs/' + ${job.id} + '/apply'}" method="post">
+                        <button type="submit">Apply Now</button>
+                    </form>
+                    <a th:href="@{'/job/' + ${job.id}}">Details</a>
+                </div>
+            </article>
+        </div>
+    </section>
+</div>
+
+<!-- Chatbot -->
+<div id="chatbot-container">
+    <div id="chatbot-toggle">💬</div>
+    <div id="chatbot-window" style="display: none;">
+        <div id="chatbot-messages">
+            <div class="message bot">Hello! I'm your friendly Job Portal Assistant 🤖. I can help you learn how to use the platform. Ask me anything! 😊</div>
+            <div class="message bot tip">Tip: You can type your questions or click the 🎤 microphone to speak!</div>
+        </div>
+        <div id="chatbot-input-area">
+            <input type="text" id="chatbot-input" placeholder="Type your message..." />
+            <button id="chatbot-text" title="Text mode">📝</button>
+            <button id="chatbot-voice">🎤</button>
+            <button id="chatbot-send">Send</button>
+        </div>
+    </div>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const toggle = document.getElementById('chatbot-toggle');
+    const chatbotWindow = document.getElementById('chatbot-window');
+    const input = document.getElementById('chatbot-input');
+    const textBtn = document.getElementById('chatbot-text');
+    const send = document.getElementById('chatbot-send');
+    const voice = document.getElementById('chatbot-voice');
+    const messages = document.getElementById('chatbot-messages');
+
+    let recognition;
+
+    toggle.addEventListener('click', function() {
+        chatbotWindow.style.display = chatbotWindow.style.display === 'none' ? 'flex' : 'none';
+    });
+
+    send.addEventListener('click', function() {
+        const userMessage = input.value.trim();
+        if (userMessage) {
+            addMessage('user', userMessage);
+            input.value = '';
+            respondToUser(userMessage);
+        }
+    });
+
+    input.addEventListener('keypress', function(e) {
+        if (e.key === 'Enter') {
+            send.click();
+        }
+    });
+
+    textBtn.addEventListener('click', function() {
+        input.focus();
+    });
+
+    voice.addEventListener('click', function() {
+        if (!('webkitSpeechRecognition' in window) && !('SpeechRecognition' in window)) {
+            addMessage('bot', 'Voice input is not supported in this browser. Please use Chrome or Edge for voice features! 😔');
+            return;
+        }
+        if (!recognition) {
+            recognition = new (window.SpeechRecognition || window.webkitSpeechRecognition)();
+            recognition.lang = 'en-US';
+            recognition.interimResults = false;
+            recognition.maxAlternatives = 1;
+
+            recognition.onresult = function(event) {
+                const transcript = event.results[0][0].transcript;
+                input.value = transcript;
+                send.click();
+            };
+
+            recognition.onerror = function(event) {
+                console.error('Speech recognition error:', event.error);
+                addMessage('bot', 'Sorry, I couldn\'t hear you. Please check microphone permissions and try again! 😕');
+            };
+
+            recognition.onstart = function() {
+                addMessage('bot', 'Listening... 🎤');
+            };
+
+            recognition.onend = function() {
+                // Remove listening message if still there
+                const lastMsg = messages.lastElementChild;
+                if (lastMsg && lastMsg.textContent === 'Listening... 🎤') {
+                    messages.removeChild(lastMsg);
+                }
+            };
+        }
+
+        try {
+            recognition.start();
+        } catch (e) {
+            addMessage('bot', 'Voice recognition failed. Please try again! 😞');
+        }
+    });
+
+    function addMessage(sender, text) {
+        const msgDiv = document.createElement('div');
+        msgDiv.className = 'message ' + sender;
+        msgDiv.textContent = text;
+        messages.appendChild(msgDiv);
+        messages.scrollTop = messages.scrollHeight;
+    }
+
+    async function respondToUser(message) {
+        let response = '';
+        const lowerMsg = message.toLowerCase();
+        if (lowerMsg.includes('help') || lowerMsg.includes('how') || lowerMsg.includes('what') && lowerMsg.length < 10) {
+            response = 'You can browse jobs on the dashboard, apply by clicking "Apply Now", and view your applications under "My Applications". Need more details? 📋';
+        } else if (lowerMsg.includes('job') || lowerMsg.includes('apply') || lowerMsg.includes('application')) {
+            response = 'To apply for a job, click on "Apply Now" next to the job listing. Make sure your profile is updated! 🚀';
+        } else if (lowerMsg.includes('profile') || lowerMsg.includes('update')) {
+            response = 'Go to "Profile" in the navigation to update your information. Keep it fresh! 👤';
+        } else if (lowerMsg.includes('thank') || lowerMsg.includes('thanks')) {
+            response = 'You\'re welcome! Happy job hunting! 😄';
+        } else if (lowerMsg.includes('hi') || lowerMsg.includes('hello')) {
+            response = 'Hi there! How can I help you today? 🤗';
+        } else if (lowerMsg.includes('advice') || lowerMsg.includes('tip')) {
+             try {
+                 const res = await fetch('https://api.adviceslip.com/advice');
+                 const data = await res.json();
+                 response = "Here is an advice for you: " + data.slip.advice;
+             } catch(e) {
+                 response = "Stay positive and keep learning!";
+             }
+        } else if (lowerMsg.startsWith('define ')) {
+             const word = lowerMsg.replace('define ', '').trim();
+             try {
+                 const res = await fetch(`https://api.dictionaryapi.dev/api/v2/entries/en/${word}`);
+                 const data = await res.json();
+                 response = data[0].meanings[0].definitions[0].definition;
+             } catch(e) {
+                 response = `I couldn't find the definition for ${word}.`;
+             }
+        } else {
+             try {
+                 const res = await fetch(`https://en.wikipedia.org/api/rest_v1/page/summary/${encodeURIComponent(message)}`);
+                 if(res.ok) {
+                     const data = await res.json();
+                     response = data.extract || `I don't have a specific answer for "${message}", but you can ask me about jobs, or ask for advice!`;
+                 } else {
+                     response = `I'm an AI assistant. I don't know much about "${message}". Try asking me for "advice", or say "define [word]"!`;
+                 }
+             } catch(e) {
+                 response = `I'm a Job Portal bot. I'm not sure about "${message}". Try asking for "advice"!`;
+             }
+        }
+        setTimeout(() => {
+            addMessage('bot', response);
+            speakResponse(response);
+        }, 500);
+    }
+
+    function speakResponse(text) {
+        if ('speechSynthesis' in window) {
+            try {
+                const utterance = new SpeechSynthesisUtterance(text.replace(/[^\w\s]/g, '')); // Remove emojis for speech
+                utterance.lang = 'en-US';
+                utterance.rate = 1;
+                utterance.pitch = 1;
+                window.speechSynthesis.speak(utterance);
+            } catch (e) {
+                console.error('Speech synthesis error:', e);
+            }
+        }
+    }
+});
+
+document.addEventListener('DOMContentLoaded', function() {
+    // Initialize map
+    const mapElement = document.getElementById('jobs-map');
+    if (mapElement) {
+        const map = L.map('jobs-map').setView([20.5937, 78.9629], 4); // Default to India center
+        L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+            attribution: '© OpenStreetMap contributors'
+        }).addTo(map);
+
+        // Geocode and add marker
+        async function addMarkerForLocation(title, location) {
+            if (!location) return;
+            try {
+                // Using openstreetmap Nominatim API for geocoding
+                const res = await fetch(`https://nominatim.openstreetmap.org/search?format=json&q=${encodeURIComponent(location)}`);
+                const data = await res.json();
+                if (data && data.length > 0) {
+                    const lat = data[0].lat;
+                    const lon = data[0].lon;
+                    L.marker([lat, lon]).addTo(map)
+                        .bindPopup(`<b>${title}</b><br>${location}`);
+                }
+            } catch(e) {
+                console.error("Geocoding failed for", location);
+            }
+        }
+        
+        // Find all job cards and extract locations
+        const jobCards = document.querySelectorAll('.job-card');
+        jobCards.forEach(card => {
+            const title = card.querySelector('h3').textContent;
+            const location = card.querySelector('p:nth-of-type(2) span').textContent;
+            addMarkerForLocation(title, location);
+        });
+    }
+});
+</script>
+
+</body>
+</html>

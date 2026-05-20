@@ -1,0 +1,55 @@
+
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8" />
+    <title>Post Job</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}" />
+</head>
+<body>
+<div class="container page-grid">
+    <header>
+        <div>
+            <h1>Post a New Job</h1>
+            <p class="section-description">Publish a role and attract student talent with a professional listing.</p>
+        </div>
+        <nav>
+            <a th:href="@{/dashboard}">Dashboard</a>
+            <a th:href="@{/logout}">Logout</a>
+        </nav>
+    </header>
+
+    <section class="form-card">
+        <form method="post" th:action="@{/employer/post-job}" class="auth-grid">
+            <div class="form-row">
+                <label for="title">Title</label>
+                <input id="title" type="text" name="title" required />
+            </div>
+            <div class="form-row">
+                <label for="skills">Skills Required</label>
+                <input id="skills" type="text" name="skills" />
+            </div>
+            <div class="form-row">
+                <label for="location">Location</label>
+                <input id="location" type="text" name="location" />
+            </div>
+            <div class="form-row">
+                <label for="experience">Experience</label>
+                <input id="experience" type="text" name="experience" />
+            </div>
+            <div class="form-row">
+                <label for="salary">Salary</label>
+                <input id="salary" type="text" name="salary" />
+            </div>
+            <div class="form-row" style="grid-column: 1 / -1;">
+                <label for="description">Description</label>
+                <textarea id="description" name="description" rows="5" required></textarea>
+            </div>
+            <div style="grid-column: 1 / -1;">
+                <button type="submit">Publish Job</button>
+            </div>
+        </form>
+    </section>
+</div>
+</body>
+</html>

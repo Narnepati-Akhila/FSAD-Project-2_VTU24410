@@ -1,0 +1,74 @@
+
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8" />
+    <title>Job Portal - Browse Jobs</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}" />
+</head>
+<body>
+<div class="container page-grid">
+    <header>
+        <div>
+            <h1>Job Portal</h1>
+            <p class="section-description">Connect students with employers through an attractive hiring experience.</p>
+        </div>
+        <nav>
+            <a th:href="@{/login}">Login</a>
+            <a th:href="@{/register}">Register</a>
+        </nav>
+    </header>
+
+    <section class="hero">
+        <div>
+            <h1>Find roles. Hire talent. Grow faster.</h1>
+            <p>Fast job matching for students and a modern hiring dashboard for employers — all in one polished platform.</p>
+            <div class="hero-actions">
+                <a class="button" th:href="@{/register}">Create Account</a>
+                <a class="button" th:href="@{/login}">Login</a>
+            </div>
+        </div>
+    </section>
+
+    <section class="search-form">
+        <form method="get" action="/">
+            <div class="auth-grid">
+                <div class="form-row">
+                    <label>Location</label>
+                    <input type="text" name="location" placeholder="Location" th:value="${location}" />
+                </div>
+                <div class="form-row">
+                    <label>Skills</label>
+                    <input type="text" name="skills" placeholder="Skills" th:value="${skills}" />
+                </div>
+                <div class="form-row">
+                    <label>Experience</label>
+                    <input type="text" name="experience" placeholder="Experience" th:value="${experience}" />
+                </div>
+                <div>
+                    <button type="submit">Search Jobs</button>
+                </div>
+            </div>
+        </form>
+    </section>
+
+    <section>
+        <div class="section-title">
+            <h2>Latest Jobs</h2>
+        </div>
+        <div th:if="${jobs.isEmpty()}" style="color: var(--muted);">No jobs found.</div>
+        <div class="jobs-grid">
+            <article class="job-card" th:each="job : ${jobs}">
+                <h3 th:text="${job.title}"></h3>
+                <p class="card-description" th:text="${job.description}"></p>
+                <p><strong>Location:</strong> <span th:text="${job.location}"></span></p>
+                <p><strong>Skills:</strong> <span th:text="${job.skills}"></span></p>
+                <div class="card-actions">
+                    <a th:href="@{'/job/' + ${job.id}}">View Details</a>
+                </div>
+            </article>
+        </div>
+    </section>
+</div>
+</body>
+</html>

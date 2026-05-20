@@ -1,0 +1,62 @@
+
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8" />
+    <title>Register - Job Portal</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}" />
+</head>
+<body>
+<div class="container page-grid">
+    <header>
+        <div>
+            <h1>Job Portal</h1>
+            <p class="section-description">Start your account and open access to student roles or employer hiring tools.</p>
+        </div>
+        <nav>
+            <a th:href="@{/}">Home</a>
+            <a th:href="@{/login}">Login</a>
+        </nav>
+    </header>
+
+    <section class="hero">
+        <div>
+            <h1>Join the network.</h1>
+            <p>Create a job seeker or employer account to connect with student opportunities and candidate pipelines.</p>
+        </div>
+    </section>
+
+    <section class="auth-form">
+        <h1>Create Account</h1>
+        <form method="post" th:action="@{/register}">
+            <div class="form-row">
+                <label for="fullName">Full Name</label>
+                <input id="fullName" type="text" name="fullName" th:value="${user.fullName}" required />
+            </div>
+            <div class="form-row">
+                <label for="username">Username</label>
+                <input id="username" type="text" name="username" th:value="${user.username}" required />
+            </div>
+            <div class="form-row">
+                <label for="email">Email</label>
+                <input id="email" type="email" name="email" th:value="${user.email}" required />
+            </div>
+            <div class="form-row">
+                <label for="password">Password</label>
+                <input id="password" type="password" name="password" required />
+            </div>
+            <div class="form-row">
+                <label for="role">Role</label>
+                <select id="role" name="role">
+                    <option value="STUDENT">Job Seeker</option>
+                    <option value="EMPLOYER">Employer</option>
+                </select>
+            </div>
+            <button type="submit">Register</button>
+        </form>
+        <p>Already have an account? <a th:href="@{/login}">Login</a></p>
+        <div th:if="${error}" class="error" th:text="${error}"></div>
+    </section>
+</div>
+</body>
+</html>
